@@ -86,7 +86,29 @@ function mig(s){if(!s?.str||s.str.length>=216)return s;const old=S;S=s;CC.forEac
   const n=s.w>=24?22:Math.max(0,s.w<=11?s.w-1:s.w===12?11:s.w-2)+((roundOf(s.w)>=0&&(s.d>5||s.d===5&&s.played))?1:0);for(let r=0;r<Math.min(22,n);r++)for(const k of CC)for(const [h,a] of pairs(k,2,r)){const [x,y]=simScore(s.str[h],s.str[a]);tabAdd(h,a,x,y);}
   s.int=s.int||[];if(s.w===24&&s.d===0&&!s.played&&s.phase==='sezon')mkPO();S=old;return s;}
 
+/* ---------- statystyki: sezon (S.sx) i kariera (S.cx) ---------- */
+const newSt=()=>({m:0,min:0,g:0,a:0,rs:0,w:0,d:0,l:0,yel:0,red:0,cs:0,ga:0,ok:0,tr:0,top:0,hat:0,best:0,by:{}});
+function statAdd(M,r,w,l,mins){for(const t of [S.sx||(S.sx=newSt()),S.cx||(S.cx=newSt())]){const c=t.by[M.comp]||(t.by[M.comp]={m:0,g:0,a:0,rs:0});
+  for(const o of [t,c]){o.m++;o.g+=M.gl;o.a+=M.as;o.rs+=r;}
+  t.min+=mins;t[w?'w':l?'l':'d']++;if(M.yel>1)t.red++;else if(M.yel)t.yel++;if(!M.g[1])t.cs++;t.ga+=M.g[1];t.ok+=M.ok;t.tr+=M.tr;if(r>=8)t.top++;if(M.gl>2)t.hat++;if(r>t.best)t.best=r;}}
+const CMPN={liga:'League',puchar:'National cup',lpuchar:'League cup',super:'Super cups',euro:euroName,euro2:euro2Name,baraz:'Play-offs',kadra:'National team qualifiers',turniej:'National team tournaments'};
+
 /* ---------- ekrany ---------- */
+let stT='sezon';
+function statsHTML(){const car=stT==='kariera',t=(car?S.cx:S.sx)||newSt(),b=S.sea,gk=grp()==='GK',df=gk||grp()==='DEF',H=S.hist;
+  const big=car?{...S.tot,av:(()=>{const m=H.reduce((a,h)=>a+h.m,0)+b.m;return m?(H.reduce((a,h)=>a+h.avg*h.m,0)+b.rs)/m:0;})()}:{m:b.m,g:b.g,a:b.a,av:b.m?b.rs/b.m:0};
+  const nums=(l,c='')=>`<div class="nums ${c}">${l.map(([v,n,y])=>`<div><span class="n ${y?'y':''}">${v}</span><small>${n}</small></div>`).join('')}</div>`,per=(a,m)=>m?(a/m).toFixed(2):'–',pc=(a,m)=>m?Math.round(a/m*100)+'%':'–';
+  const rows=[['Minutes played',t.min.toLocaleString('en-GB')],['Goals per match',per(big.g,big.m)],['Goals and assists per match',per(big.g+big.a,big.m)],['Actions won',t.tr?`${pc(t.ok,t.tr)} (${t.ok} of ${t.tr})`:'–'],['Highest rating',t.best?t.best.toFixed(1):'–'],['Matches rated 8 or more',t.top],['Hat-tricks',t.hat],...(df?[['Clean sheets',t.cs],['Goals conceded per match',per(t.ga,t.m)]]:[]),['Yellow cards',t.yel],['Red cards',t.red]];
+  const by=Object.keys(CMPN).filter(k=>t.by[k]),top=(f)=>H.length?[...H].sort((a,c)=>f(c)-f(a))[0]:null,g1=top(h=>h.g),r1=top(h=>h.m>9?h.avg:0),clubs=[...new Set([...H.map(h=>h.c),S.club])];
+  const miss=car?S.tot.m>t.m:b.m+(t.by.kadra?.m||0)+(t.by.turniej?.m||0)>t.m;
+  return `<div class="seg s3">${[['sezon',`Season ${sea(S.y)}`],['kariera','Career']].map(([k,n])=>`<button data-a="stt" data-v="${k}" class="${stT===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="pan"><h2>${car?'Career totals':cName(S.club)}</h2>${nums([[big.m,'Matches'],[big.g,'Goals',1],[big.a,'Assists'],[big.m?big.av.toFixed(2):'–','Average']])}${car?nums([[S.troph.length,'Trophies',1],[clubs.length,clubs.length>1?'Clubs':'Club'],[S.natS.m,'Caps'],[S.natS.g,'Int. goals']]):`<small>Club matches only. National team career: ${S.natS.m} ${S.natS.m===1?'match':'matches'}, ${S.natS.g} ${S.natS.g===1?'goal':'goals'}.</small>`}</div>
+  ${!car&&S.lastR.length?`<div class="pan"><h2>Last ratings</h2><div class="rts">${S.lastR.map(r=>`<b class="${r>=7.5?'hi':r<6?'lo':''}">${r.toFixed(1)}</b>`).join('')}</div><small>Newest on the right.</small></div>`:''}
+  <div class="pan"><h2>Results with you playing</h2>${nums([[t.w,'Wins'],[t.d,'Draws'],[t.l,'Losses'],[pc(t.w,t.m),'Win rate']])}${!car&&t.m>b.m?'<small>This and the sections below include national team matches.</small>':''}</div>
+  <div class="pan"><h2>In detail</h2><dl class="of st2">${rows.map(([n,v])=>`<dt>${n}</dt><dd><b>${v}</b></dd>`).join('')}</dl></div>
+  ${by.length?`<div class="pan"><h2>By competition</h2><table class="bc"><tr><th>Competition</th><th>P</th><th>G</th><th>A</th><th>Avg</th></tr>${by.map(k=>{const c=t.by[k];return `<tr><td>${CMPN[k]}</td><td>${c.m}</td><td>${c.g}</td><td>${c.a}</td><td>${(c.rs/c.m).toFixed(1)}</td></tr>`;}).join('')}</table></div>`:''}
+  ${miss?'<small>Results, details and competitions count matches played since this tab was added.</small>':''}
+  ${car&&g1?`<div class="pan"><h2>Career bests</h2><dl class="of st2"><dt>Most goals in a season</dt><dd><b>${g1.g}</b> (${sea(g1.y)})</dd><dt>Best average</dt><dd>${r1.m>9?`<b>${r1.avg.toFixed(2)}</b> (${sea(r1.y)})`:'–'}</dd><dt>Highest overall rating</dt><dd><b>${Math.max(Math.round(ov()),...H.map(h=>h.ov))}</b></dd>${S.ballB?`<dt>Best Golden Ball finish</dt><dd><b>${ord(S.ballB)}</b></dd>`:''}</dl></div>`:''}${car?histHTML():''}`;}
 const roundBox=(a,b,c,x='')=>`<div class="tie ${a===c||b===c?'me':''}">${crest(a)}<span>${cName(a)}</span><b>${x}</b><span>${cName(b)}</span>${crest(b)}</div>`;
 function cupCard(T,sub){if(!T)return '';const c=S.club,inn=T.t.includes(c),grpS=T.g&&T.gi<3;let b='';
   if(T.win!=null)b=`<div class="row">${crest(T.win)}<div><small>Winners</small><br><b>${cName(T.win)}</b></div></div>`;

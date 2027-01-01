@@ -226,7 +226,7 @@ function finish(M){
   const w=M.g[0]>M.g[1]||M.pw===true,l=M.g[0]<M.g[1]||M.pw===false,played=M.on!==null&&(M.on===0||M.min>=M.on),mins=played?90-M.on:0;
   if(played){M.rt+=w?.3:l?-.2:0;if(M.g[1]===0&&'GK DEF'.includes(grp()))M.rt+=.45;M.rt=cl(M.rt,3,10);}
   const r=Math.round(M.rt*10)/10,b=M.nat?S.natS:S.sea;const old={form:S.form,coach:S.coach,fans:S.fans,fame:S.fame};
-  if(played){
+  if(played){statAdd(M,r,w,l,mins);
     b.m++;b.g+=M.gl;b.a+=M.as;b.rs+=r;if(M.g[1]===0&&grp()==='GK')b.cs=(b.cs||0)+1;if(M.comp==='liga'){S.sea.lg+=M.gl;}
     S.tot.m++;S.tot.g+=M.gl;S.tot.a+=M.as;S.lastR=[...S.lastR,r].slice(-8);
     S.form=cl(S.form*.78+cl(45+(r-6)*25)*.22*(mins>45?1:1));S.coach=cl(S.coach+(r-6.5)*1.7);S.fans=cl(S.fans+(r-6.4)*2.2+M.gl*.8);
@@ -246,7 +246,7 @@ function autoPlay(M){M.auto=1;for(let i=0;i<400;i++){const e=step(M);if(!e)conti
 
 /* ---------- sezon i transfery ---------- */
 const newSea = () => ({m:0,g:0,a:0,rs:0,lg:0,cs:0,tr:[],ov0:0});
-function startSeason(){S.spN=0;S.w=0;S.d=0;S.phase='sezon';S.T=S.str.map(()=>[0,0,0,0,0,0,0]);S.sc={};S.last=[];S.res=[];S.sea=newSea();S.sea.ov0=ov();S.wk={};S.plan=Array.from({length:7},()=>[null,null,null]);S.tour=null;S.nat=null;S.played=false;S.en=100;S.offers=[];
+function startSeason(){S.spN=0;S.w=0;S.d=0;S.phase='sezon';S.T=S.str.map(()=>[0,0,0,0,0,0,0]);S.sc={};S.last=[];S.res=[];S.sea=newSea();S.sx=newSt();S.sea.ov0=ov();S.wk={};S.plan=Array.from({length:7},()=>[null,null,null]);S.tour=null;S.nat=null;S.played=false;S.en=100;S.offers=[];
   startCups();
   fillPlan(S.tpl);for(const T of [S.euro,S.euro2])if(T.t.includes(S.club))news(T.n,`Your club plays in the ${T.n} this season!`);if(S.sup.t.includes(S.club))news(S.sup.n,'The season opens with a final on Wednesday!');}
 function seasonEnd(){

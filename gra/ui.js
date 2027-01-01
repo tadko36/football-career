@@ -1,4 +1,5 @@
 // Ekrany, zapis i sterowanie.
+const TABS=['home','kariera','staty','kasa','klub','news'];
 let V='start', N=null, dayS=null, touched=false;
 const KEY='pierwszy-sklad-v1', scr=$('#scr'), app=$('#app');
 const MIE=['January','February','March','April','May','June','July','August','September','October','November','December'],DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],DS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],SL=['Morning','Afternoon','Evening'];
@@ -24,14 +25,14 @@ function close(){const o=$('#ov');o.hidden=true;o.innerHTML='';lastF?.isConnecte
 
 function render(){
   if(V==='start'&&!S){N=N||newN();V='nowa';}
-  app.classList.toggle('sn',!!S&&['home','kariera','kasa','klub','news'].includes(V));app.querySelectorAll('header,nav,.foot').forEach(e=>e.remove());const st=scr.dataset.v===V?scr.scrollTop:0;scr.dataset.v=V;
-  if(S&&['home','kariera','kasa','klub','news'].includes(V)&&!['sezon','turniej'].includes(S.phase))V='faza';
-  const f={start:vStart,nowa:vNew,home:vHome,kariera:vCar,kasa:vCash,klub:vClub,news:vNews,mecz:matchHTML,faza:vPhase,koniec:vEnd}[V];scr.innerHTML=V==='mecz'?f():`<div class="cols">${f()}</div>`;
-  if(['home','kariera','kasa','klub','news'].includes(V)){
+  app.classList.toggle('sn',!!S&&TABS.includes(V));app.querySelectorAll('header,nav,.foot').forEach(e=>e.remove());const st=scr.dataset.v===V?scr.scrollTop:0;scr.dataset.v=V;
+  if(S&&TABS.includes(V)&&!['sezon','turniej'].includes(S.phase))V='faza';
+  const f={start:vStart,nowa:vNew,home:vHome,kariera:vCar,staty:statsHTML,kasa:vCash,klub:vClub,news:vNews,mecz:matchHTML,faza:vPhase,koniec:vEnd}[V];scr.innerHTML=V==='mecz'?f():`<div class="cols">${f()}</div>`;
+  if(TABS.includes(V)){
     const s=(i,v,n)=>`<div class="st" title="${n}"><span>${IC[i]}<b aria-label="${n} ${Math.round(v)}">${Math.round(v)}</b></span>${pct(v)}</div>`;
     scr.insertAdjacentHTML('beforebegin',`<header><div class="row sp"><div class="logo">${LOGO}<span>Football Career<em>Boots &amp; Glory</em></span></div><button class="ib" data-a="menu" aria-label="Menu">${IC.menu}</button></div><div class="stats">${s('en',S.en,'Energy')}${s('form',S.form,'Form')}${s('mor',S.mor,'Morale')}<div class="st"><span class="y" style="padding-bottom:6px">${money(S.cash)}</span></div></div></header>`);
     if(V==='home'){const m=!S.played&&matchAt(S.w,S.d);scr.insertAdjacentHTML('afterend',`<div class="foot">${m&&!m.tbd?`<button class="b p" data-a="play">${IC.ball}Play match</button>`:`<button class="b" data-a="tomatch">${IC.ff}To match</button><button class="b p" data-a="next">${IC.play}Next day</button>`}</div>`);}
-    app.insertAdjacentHTML('beforeend',`<nav>${[['home','home','Home'],['kariera','cup','Career'],['kasa','coin','Finance'],['klub','club','Club'],['news','news','News']].map(([v,i,n])=>`<button data-a="go" data-v="${v}" class="${V===v?'on':''}" ${V===v?'aria-current="page"':''}>${IC[i]}${n}${v==='news'&&S.unread?`<b>${S.unread>9?'9+':S.unread}</b>`:''}</button>`).join('')}</nav>`);
+    app.insertAdjacentHTML('beforeend',`<nav>${[['home','home','Home'],['kariera','cup','Career'],['staty','stat','Stats'],['kasa','coin','Finance'],['klub','club','Club'],['news','news','News']].map(([v,i,n])=>`<button data-a="go" data-v="${v}" class="${V===v?'on':''}" ${V===v?'aria-current="page"':''}>${IC[i]}${n}${v==='news'&&S.unread?`<b>${S.unread>9?'9+':S.unread}</b>`:''}</button>`).join('')}</nav>`);
   }
   if(V==='start')scr.insertAdjacentHTML('afterend',`<div class="foot"><button class="b" data-a="new">New career</button><button class="b p" data-a="cont">${IC.play}Continue</button></div>`);
   if(V==='nowa')scr.insertAdjacentHTML('afterend',`<div class="foot">${N.step||S?'<button class="b" data-a="nback">Back</button>':''}<button class="b ${quick()?'':'p'}" style="flex:${quick()?1:2}" data-a="nnext">${quick()?'Customise':(IC.play+(N.step<3?'Next':'Sign contract'))}</button>${quick()?`<button class="b p" style="flex:2" data-a="quick">${IC.play}Play now</button>`:''}</div>`);
@@ -79,9 +80,7 @@ function vCar(){const p=S.p,o=ov(),mates=squad(S.club).filter(x=>POS[x.p][1]===g
   <div class="sks">${SK.map(k=>{const v=p.sk[k],up=S.wk[k]||S.wkp?.[k];const imp=WG[grp()][k]>=.15;return `<div><div class="row sp"><span>${skn(k)}${imp?' <span class="y" title="Key skill">•</span>':''}<br><small>${up>.05?`<span class="g">+${up.toFixed(1)} this week</span>`:'no change'}</small></span><span class="n">${Math.floor(v)}</span></div>${pct(v)}</div>`;}).join('')}</div><small><span class="y">•</span> the skills that matter most in your position</small></div>
   <button class="li" data-a="sty"><div><small>Trademark</small><br><b>${STY[S.sty][0]} (${skn(STY[S.sty][1])} +4%)</b></div>${IC.go.replace('<svg','<svg width="20"')}</button>
   <div class="pan"><div class="sks">${[['Manager',S.coach],['Club',rel()],['Fans',S.fans],['Fame',S.fame],[LG[cCty(S.club)].lang,lang()*12.5]].map(([n,v])=>`<div><div class="row sp"><span>${n}</span><span class="n">${n===LG[cCty(S.club)].lang?Math.floor(lang())+'/8':Math.round(v)}</span></div>${pct(v)}</div>`).join('')}</div>${lang()<4?`<small class="r">Poor language skills: −${Math.round(4-lang())}% in club match actions</small>`:''}</div>
-  <div class="pan"><h2>Season ${sea(S.y)}</h2><div class="nums"><div><span class="n">${b.m}</span><small>Matches</small></div><div><span class="n y">${b.g}</span><small>Goals</small></div><div><span class="n">${b.a}</span><small>Assists</small></div><div><span class="n">${b.m?(b.rs/b.m).toFixed(2):'–'}</span><small>Average</small></div></div><small>Career: ${S.tot.m} matches, ${S.tot.g} goals, ${S.tot.a} assists. National team: ${S.natS.m} matches, ${S.natS.g} goals.</small></div>
-  ${S.troph.length?`<div class="pan"><h2>Trophy cabinet</h2>${Object.entries(S.troph.reduce((a,t)=>{const k=t.n.replace(/ \d{4}$/,'');(a[k]||=[]).push(t.y);return a;},{})).reverse().map(([n,y])=>`<div class="row"><span class="y" style="width:22px">${IC.cup}</span><div style="flex:1">${n}<br><small>${y.map(sea).join(', ')}</small></div>${y.length>1?`<b class="n y" style="font-size:24px">×${y.length}</b>`:''}</div>`).join('')}${S.ballB?`<small>Best Golden Ball finish: ${ord(S.ballB)}</small>`:''}</div>`:''}
-  ${histHTML()}`;}
+  ${S.troph.length?`<div class="pan"><h2>Trophy cabinet</h2>${Object.entries(S.troph.reduce((a,t)=>{const k=t.n.replace(/ \d{4}$/,'');(a[k]||=[]).push(t.y);return a;},{})).reverse().map(([n,y])=>`<div class="row"><span class="y" style="width:22px">${IC.cup}</span><div style="flex:1">${n}<br><small>${y.map(sea).join(', ')}</small></div>${y.length>1?`<b class="n y" style="font-size:24px">×${y.length}</b>`:''}</div>`).join('')}${S.ballB?`<small>Best Golden Ball finish: ${ord(S.ballB)}</small>`:''}</div>`:''}`;}
 const histHTML = () => S.hist.length?`<div class="pan"><h2>History</h2><table><tr><th>Season</th><th>Club</th><th>P</th><th>G</th><th>A</th><th>Avg</th><th>Rtg</th></tr>${S.hist.slice().reverse().map(h=>`<tr><td style="text-align:left">${sea(h.y).slice(2)}</td><td>${cName(h.c)}<br><small>${ord(h.pl)} place</small></td><td>${h.m}</td><td>${h.g}</td><td>${h.a}</td><td>${h.avg.toFixed(1)}</td><td>${h.ov}</td></tr>`).join('')}</table></div>`:'';
 
 /* ---------- finanse ---------- */
@@ -151,7 +150,7 @@ const A = {
   next(){advance(false);},tomatch(){advance(true);},play(){const m=matchAt(S.w,S.d);if(m&&!m.tbd&&!S.played)openMatch(m);},
   ev(v){const [i,j]=v.split(',').map(Number),o=EV[i][2][j],t=applyFx(o[1]);save();render();delete $('#ov').dataset.lock;sheet(`<h2>${EV[i][0]}</h2><p>${o[0]}.</p><p><b class="y">${t}</b></p><button class="b p" data-a="close">Next</button>`);},
   spec(){specPick();},specgo(k){specGo(k);},rel(){relSheet();},relgo(v){relGo(+v);},
-  tab(v){tab=v;lt=null;render();},lt(v){lt=+v;render();},tr(){close();tab='transfery';V='klub';render();scr.scrollTop=0;},agp(v){const t=agPush(+v);save();render();if(t)toast(t);},agf(v){const t=agFind(v);save();render();if(t)toast(t);},noff(v){const o=S.offers[+v];S.offers.splice(+v,1);const x=ints().find(x=>x.i===o.i);if(x)x.v=cl(x.v-35);if(S.phase==='sezon')S.rel=cl(rel()+2);save();render();toast(`You turned down ${cName(o.i)}`);},
+  stt(v){stT=v;render();},tab(v){tab=v;lt=null;render();},lt(v){lt=+v;render();},tr(){close();tab='transfery';V='klub';render();scr.scrollTop=0;},agp(v){const t=agPush(+v);save();render();if(t)toast(t);},agf(v){const t=agFind(v);save();render();if(t)toast(t);},noff(v){const o=S.offers[+v];S.offers.splice(+v,1);const x=ints().find(x=>x.i===o.i);if(x)x.v=cl(x.v-35);if(S.phase==='sezon')S.rel=cl(rel()+2);save();render();toast(`You turned down ${cName(o.i)}`);},
   gal(){const G=S.gala;if(!G.o){G.o=1;const w=G.a[G.i].won;snd(w?'gol':'ok');}else if(G.i<G.a.length-1){G.i++;G.o=0;}else return A.gend();save();render();scr.scrollTop=0;},gskip(){A.gend();},gend(){endGala();A.after2();},buy(v){const s=SHOP[+v];if(S.cash<s[2]||S.own[s[0]])return;S.cash-=s[2];S.own[s[0]]=1;if(s[0]==='auto')S.fame=cl(S.fame+4);if(s[0]==='fund'){S.fans=cl(S.fans+15);S.fame=cl(S.fame+6);}S.mor=cl(S.mor+4);toast(s[1]+': bought');save();render();},
   spon(v){S.spon.push(+v);toast('Deal signed');save();render();},fin(){fundSheet(1);},fout(){fundSheet(0);},fq(v){$('#fam').value=v;fundUp();},fok(){const i=$('#fam'),p=+i.dataset.in,x=fundAmt();if(!x||x>fundMax(p))return;S.cash+=p?-x:x;S.fund=(S.fund||0)+(p?x:-x);close();save();render();toast(p?`Saved ${money(x)}`:`Withdrew ${money(x)}`);},
   after(){if(S.gala){S.phase='gala';save();render();scr.scrollTop=0;return;}A.after2();},after2(){afterSummary();if(S.phase==='turniej')V='home';dayS=null;save();render();scr.scrollTop=0;},
@@ -180,5 +179,5 @@ function toEn(s){if(!s||s.en1)return s;const m={'Puchar Mistrzów':'Champions Cu
   s.troph?.forEach(t=>t.n=f(t.n));s.hist?.forEach(h=>h.tr=(h.tr||[]).map(f));if(s.sea?.tr)s.sea.tr=s.sea.tr.map(f);if(s.sum){s.sum.tr=(s.sum.tr||[]).map(f);s.sum.ln=f(s.sum.ln);}if(s.cup)s.cup.n=f(s.cup.n);if(s.tour)s.tour.n=f(s.tour.n);s.news=[];s.unread=0;s.en1=1;return s;}
 toEn(S);if(S)mig(S);
 window.claude?.hot?.snapshot?.(()=>({V:V==='mecz'?'home':V,N,S}));
-const boot=d=>{if(d?.S)S=mig(toEn(d.S));if(d?.N)N=d.N;if(d?.V&&(S||d.V==='nowa'||d.V==='start'))V=d.V;if(V==='nowa'&&!N)V='start';render();initCloud();};
+const boot=d=>{if(d?.S)S=mig(toEn(d.S));if(d?.N)N=d.N;if(d?.V&&(S||d.V==='nowa'||d.V==='start'))V=d.V;if(V==='nowa'&&!N)V='start';if(V==='start'&&S)V=S.ret?'koniec':'home';render();initCloud();};
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
