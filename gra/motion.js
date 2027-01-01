@@ -86,14 +86,11 @@ function move(dt,now){
     if(g.t>=g.stop){L.legs.shift();if(L.legs[0])L.legs[0].f={x:b.x,y:b.y};else if(g.man&&!L.tg){L.own=g.man;L.pos=g.man.t?0:1;g.man.next=0;L.passAt=now+(350+R()*1300)/f;}g.fn?.();}}
   else if(L.own){const o=L.own,s=Math.hypot(o.vx,o.vy)||1;b.h=0;b.x+=(o.x+o.vx/s*.011-b.x)*Math.min(1,dt*14);b.y+=(o.y+o.vy/s*.017-b.y)*Math.min(1,dt*14);if(L.ph==='run'&&!L.tg&&!(L.kick>0)&&now>L.passAt)passNow();}
 }
-/* kamera: w grze jedzie za piłką na całą szerokość, w akcji kadruje piłkę, bramkę i partnerów */
-function camera(W,H,dt){const C=L.cam,b=L.ball;let z=W/72,x=b.x*MX,y=MY/2,first=!C.z;
-  if(L.ph==='mom'){const q=L.ball0,up=q.x>.45||LAY[L.id],P=[q,{x:up?1.055:-.055,y:.42},{x:up?1:0,y:.58}];
-    if(L.runP)P.push(L.runP);if(up&&MOM[L.id].dr&&MOM[L.id].dr!=='s'&&L.tg)for(const [p,t] of L.tg)if(!p.t&&p.i&&t[0]>q.x-.05)P.push({x:t[0],y:t[1]});
-    const a=P.map(p=>p.x*MX),e=P.map(p=>p.y*MY),x0=Math.min(...a)-(up?6:0),x1=Math.max(...a)+(up?0:6),y0=Math.min(...e)-4,y1=Math.max(...e)+4;z=Math.min(H/(x1-x0),W/(y1-y0),12.5);x=up?x1-H/z/2:x0+H/z/2;y=(y0+y1)/2;}
-  if(L.play){z=W/54;y=b.y*MY;}
-  const h=H/z/2,w=W/z/2,T=6.5;x=h*2>MX+2*T?MX/2:cl(x,h-T,MX+T-h);y=w*2>MY+5?MY/2:cl(y,w-2.5,MY+2.5-w);
-  const k=first?1:Math.min(1,dt*4.5);C.z+=(z-C.z)*k;C.x+=(x-C.x)*k;C.y+=(y-C.y)*k;return C;}
+/* kamera: zbliżenie na akcję */
+function camera(W,H,dt){const C=L.cam;let z=1,ox=0,oy=0;
+  if(L.ph==='mom'){const b=L.ball0,r=b.x>.45||LAY[L.id];z=Math.min(2.15,1/((r?1.04-(b.x-.07):b.x+.24)),1/(Math.abs(b.y-.5)+.3));z=Math.max(1,z);ox=r?W-W/z:0;oy=cl(H*(.5+(b.y-.5)*.5)-H/z/2,0,H-H/z);}
+  if(L.play){const b=L.ball;z=1.4;ox=cl(b.x*W-W/z/2,0,W-W/z);oy=cl(b.y*H-H/z/2,0,H-H/z);}
+  const k=Math.min(1,dt*4.5);C.z+=(z-C.z)*k;C.x+=(ox-C.x)*k;C.y+=(oy-C.y)*k;return C;}
 
 /* ---------- rysowanie toru ---------- */
 /* Rysunek gracza: surowa linia. Prawdziwy lot liczą arc() i flight(). */
