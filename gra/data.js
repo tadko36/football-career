@@ -151,6 +151,13 @@ const SHOP = [
  ['korki','Custom boots',2500,'Match actions +1%'],['mata','Home gym',9000,'Training gives 5% more'],['fizjo','Personal physio',30000,'Nights restore 3 more energy'],
  ['trener','Personal coach',75000,'Training gives 12% more'],['mieszk','Flat with a view',220000,'Higher everyday morale'],['auto','Sports car',140000,'+4 fame'],
  ['menta','Sports psychologist',180000,'Match actions +2%'],['krio','Cryo chamber',450000,'Nights restore 4 more energy'],['fund',"Children's foundation",900000,'+15 fans, +6 fame'],['dom','House with a pitch',3000000,'Better morale and training']];
-const SPON = [['Corner shop',5,150],['Sports socks',15,700],['Sports drink',30,3000],['Football boots',45,9000],['Watch brand',62,24000],['Video game',75,45000],['Global clothing brand',88,110000]];
+// sponsorzy (marki zmyślone): [nazwa, kategoria, sława, stawka tygodniowa]
+const SPCAT=['Local','Boots','Clothing','Drinks','Tech and games','Luxury'];
+const SPON = [['Corner Bakery',0,0,120],["Uncle Bob's Kebab",0,3,200],['City Taxis',0,7,350],['Bright Smile Dentist',0,12,600],
+['Muddy Studs',1,12,900],['Swiftfoot',1,30,3500],['Thunderkick',1,50,8000],['Goldenstud',1,78,24000],
+['Sock Republic',2,15,700],['Offside Wear',2,34,4200],['Northcurve',2,58,9000],['Maison Gavroche',2,86,34000],
+['Fizzy Fox',3,20,1300],['Turbo Moose Energy',3,40,5000],['Pure Glacier Water',3,62,10000],
+['Pixel Penalty',4,25,2000],['Hoot Phones',4,52,8000],['Galaxy Kick',4,75,20000],
+['Tick & Tock Watches',5,48,7000],['Comet Motors',5,68,15000],['Aurelio Watches',5,85,32000]];
 const ACT = {
  odp:['Rest',16,'Energy up'],fiz:['Physio',24,'Lots of energy, costs money'],med:['Media',-4,'Fame and fans'],jez:['Language lesson',-3,'Settle into the team faster'],bli:['Time with family',4,'Morale up'],roz:['Talk to manager',-2,'Better bond with the manager'],ana:['Opponent analysis',-3,'+2% in the next match']};

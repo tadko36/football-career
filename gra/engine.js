@@ -133,7 +133,7 @@ function endDay(){ // zwraca zdarzenie do pokazania albo null
   if(S.w<W_T0&&R()<.075&&S.evL!==S.w){S.evL=S.w;let i;do i=ri(0,EV.length-1);while((S.evU||[]).includes(i));S.evU=[...(S.evU||[]),i].slice(-9);return i;}
   return null;
 }
-function weekEnd(){const n=Math.round(S.con.wage*(1-LG[cCty(S.club)].tax/100));let sp=0;S.spon=S.spon.filter(i=>{const ok=S.fame>=SPON[i][1]-8;if(!ok)news('Sponsor',`${SPON[i][0]}: deal over, your fame has dropped.`);else sp+=SPON[i][2];return ok;});
+function weekEnd(){const n=Math.round(S.con.wage*(1-LG[cCty(S.club)].tax/100));const sp=sponWeek();
   const cost=Math.round(S.con.wage*.18);S.cash+=n+sp-cost;S.fin=[n,sp,-cost];langUp(.12);S.form+=(55-S.form)*.03;const q=rel();S.rel=q+(55-q)*.015;if(q<20&&!S.relA){S.relA=1;news('Cold war with the club','The board has had enough. A place in the team and a new deal are harder to get. Fix it before it is too late.');}if(q>30)S.relA=0;S.wkp=S.wk;S.wk={};if(S.phase==='sezon'&&S.w<W_END)intWeek();}
 /* ---------- relacje z klubem i trening specjalny ---------- */
 function rel(){return S.rel??(S.rel=55);}
@@ -226,7 +226,7 @@ function finish(M){
   const w=M.g[0]>M.g[1]||M.pw===true,l=M.g[0]<M.g[1]||M.pw===false,played=M.on!==null&&(M.on===0||M.min>=M.on),mins=played?90-M.on:0;
   if(played){M.rt+=w?.3:l?-.2:0;if(M.g[1]===0&&'GK DEF'.includes(grp()))M.rt+=.45;M.rt=cl(M.rt,3,10);}
   const r=Math.round(M.rt*10)/10,b=M.nat?S.natS:S.sea;const old={form:S.form,coach:S.coach,fans:S.fans,fame:S.fame};
-  if(played){statAdd(M,r,w,l,mins);
+  if(played){statAdd(M,r,w,l,mins);sponMatch(M,r);
     b.m++;b.g+=M.gl;b.a+=M.as;b.rs+=r;if(M.g[1]===0&&grp()==='GK')b.cs=(b.cs||0)+1;if(M.comp==='liga'){S.sea.lg+=M.gl;}
     S.tot.m++;S.tot.g+=M.gl;S.tot.a+=M.as;S.lastR=[...S.lastR,r].slice(-8);
     S.form=cl(S.form*.78+cl(45+(r-6)*25)*.22*(mins>45?1:1));S.coach=cl(S.coach+(r-6.5)*1.7);S.fans=cl(S.fans+(r-6.4)*2.2+M.gl*.8);
@@ -295,6 +295,6 @@ function newCareer(c){
   for(const k of SK)sk[k]=40+w[k]*34+(b[k]||0)+R()*3;let d=48-ovOf(sk,g);for(const k of SK){sk[k]=cl(sk[k]+(w[k]?d:0),18,70);cap[k]=cl(pot-9+w[k]*42+(b[k]||0)*.8+(w[k]?0:-22),35,98);}
   const str=[],tier=[];CC.forEach(k=>{for(let j=0;j<24;j++){const t=j<12?0:1,[lo,hi]=LG[k].s[t];str.push(hi-(hi-lo)*(j%12)/11+(R()-.5)*2);tier.push(t);}});CC.forEach(k=>{for(let j=0;j<12;j++){const [lo,hi]=LG[k].s[2];str.push(hi-(hi-lo)*j/11+(R()-.5)*2);tier.push(2);}});
   S={v:1,p:{name:c.name.trim().slice(0,24)||'Jack New',nat:c.nat,pos:c.pos,age:17,look:c.look,sk,cap,num:c.pos==='BR'?1:c.pos==='N'?9:ri(12,39)},y:2026,str,tier,club:c.club,con:{wage:wageFor(48,cCty(c.club),.9),y:2,role:2},en:100,form:55,mor:70,cash:3000,fame:3,coach:50,rel:55,fans:40,lang:{[c.nat]:8},inj:0,ban:0,own:{},spon:[],fund:0,sty:c.sty,styY:0,focus:'auto',tpl:'balans',news:[],unread:0,troph:[],hist:[],tot:{m:0,g:0,a:0},natS:newSea(),lastR:[],w:0,d:0,fin:null};
-  startSeason();news('First contract',`Welcome to ${cName(S.club)}. Your locker is waiting.`);}
+  startSeason();S.deals=[];S.spO=[];sponNew();news('First contract',`Welcome to ${cName(S.club)}. Your locker is waiting.`);}
 const starters = c => {const o=CC.indexOf(c)*24+12;return [o+5,o+10,144+CC.indexOf(c)*12+3];};
 const legacy = () => Math.round(S.tot.g*2+S.tot.a*1.5+S.tot.m*.5+S.troph.length*40+S.natS.m*3+Math.max(0,...S.hist.map(h=>h.ov))*4);
