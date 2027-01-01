@@ -1,5 +1,5 @@
 // Ekrany, zapis i sterowanie.
-const SUB={kariera:'um',staty:'sezon',sklad:'miejsce',tr:'int',zima:'of',rel:'plus'};let nPg=0;
+const SUB={kasa:'konto',kariera:'um',staty:'sezon',sklad:'miejsce',tr:'int',zima:'of',rel:'plus'};let nPg=0;
 // podzakładki: długie ekrany dzielimy na części zamiast przewijać
 const subs=(k,l,c='')=>`<div class="seg s5 nvs ${c}">${l.map(([v,n])=>`<button data-a="sub" data-k="${k}" data-v="${v}" class="${SUB[k]===v?'on':''}">${n}</button>`).join('')}</div>`;
 const TABS=['home','kariera','staty','kasa','spon','sklep','klub','news'];
@@ -86,7 +86,7 @@ const histHTML = () => S.hist.length?`<div class="pan"><h2>History</h2><table><t
 
 /* ---------- finanse ---------- */
 function vCash(){const t=LG[cCty(S.club)].tax,net=S.con.wage*(1-t/100),sp=deals().reduce((a,d)=>a+d.w,0),life=S.con.wage*.18;
-  return `<div class="pan"><small>In your account</small><span class="n y" style="font-size:46px">${money(S.cash)}</span><dl class="of"><dt>Wage after ${t}% tax</dt><dd class="g">+${money(net)}</dd><dt>Sponsors</dt><dd class="g">+${money(sp)}</dd><dt>Living costs</dt><dd class="r">−${money(life)}</dd><dt>Weekly balance</dt><dd><b>${money(net+sp-life)}</b></dd></dl>${adBtn('pay')}</div>
+  const tb=CASINO?subs('kasa',[['konto','Account'],['kasyno','Casino']]):'';if(CASINO&&SUB.kasa==='kasyno')return tb+casHTML();return tb+`<div class="pan"><small>In your account</small><span class="n y" style="font-size:46px">${money(S.cash)}</span><dl class="of"><dt>Wage after ${t}% tax</dt><dd class="g">+${money(net)}</dd><dt>Sponsors</dt><dd class="g">+${money(sp)}</dd><dt>Living costs</dt><dd class="r">−${money(life)}</dd><dt>Weekly balance</dt><dd><b>${money(net+sp-life)}</b></dd></dl>${adBtn('pay')}</div>
   <div class="pan"><h2>Savings fund</h2><p>Saved: <b>${money(S.fund)}</b></p><small>Once a year, in summer, it earns 1 to 8%.</small><div class="row"><button class="b" data-a="fout" ${S.fund?'':'disabled'}>Withdraw</button><button class="b" data-a="fin" ${S.cash>=1?'':'disabled'}>Save money</button></div></div>`;}
 function vShop(){return `<div class="pan"><h2>Shop</h2>${SHOP.map((s,i)=>`<div class="row"><div style="flex:1"><b>${s[1]}</b><br><small>${s[3]}</small></div>${S.own[s[0]]?'<span class="tag">Owned</span>':`<button class="b" style="flex:none;font-size:18px" data-a="buy" data-v="${i}" ${S.cash>=s[2]?'':'disabled'}>${money(s[2])}</button>`}</div>`).join('')}</div>`;}
 // oszczędności: gracz wpisuje dowolną kwotę
@@ -177,6 +177,7 @@ function swEnd(){if(!sw)return;const {d,k,t}=sw,n=TABS[TABS.indexOf(V)+(d<0?1:-1
   sw=null;touched=true;scr.style.transition='none';scr.style.transform=`translateX(${d<0?60:-60}px)`;scr.style.opacity='.3';A.go(n);scr.offsetWidth;scr.style.transition='transform .2s ease-out,opacity .2s';scr.style.transform=scr.style.opacity='';}
 scr.addEventListener('touchend',swEnd);scr.addEventListener('touchcancel',()=>sw&&swBack());
 document.addEventListener('click',e=>{if(Date.now()-swT<350&&e.target.closest?.('#scr')){e.stopPropagation();e.preventDefault();}},true);
+Object.assign(A,CZA);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target.id==='ov'&&!e.target.dataset.lock)close();return;}touched=true;A[b.dataset.a](b.dataset.v,b.dataset);});
 document.addEventListener('keydown',e=>{const o=$('#ov');if(e.key==='Enter'&&e.target.id==='fam'){e.preventDefault();return A.fok();}if(e.key==='Escape'&&!o.hidden&&!o.dataset.lock)close();if(L?.ph==='mom'&&o.hidden){if(!L.res&&!L.busy&&!MOM[L.id].dr&&!MOM[L.id].duel&&'123'.includes(e.key))choose(+e.key-1);}
   if(e.key==='Tab'&&!o.hidden){const f=[...o.querySelectorAll('button:not(:disabled),input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}});
