@@ -2,7 +2,7 @@
 const R = Math.random, ri = (a,b)=>a+Math.floor(R()*(b-a+1)), cl = (x,a=0,b=100)=>Math.max(a,Math.min(b,x)), pick = a=>a[Math.floor(R()*a.length)];
 const hash = s => {let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return (h>>>0)/4294967296;};
 const pois = l => {let k=0,p=Math.exp(-l),s=p,u=R();while(u>s&&k<9){k++;p*=l/k;s+=p;}return k;};
-const cName = i => CLN[CC[i/24|0]].split('|')[i%24], cCty = i => CC[i/24|0], cShort = i => cName(i).normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
+const cCty = i => CC[i<144?i/24|0:(i-144)/12|0], homeT = i => i>143?2:i%24<12?0:1, cName = i => i>143?CL3[cCty(i)].split('|')[i%12]:CLN[cCty(i)].split('|')[i%24], cShort = i => cName(i).normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
 let S = null;
 const me = () => S.p, grp = (p=S.p) => POS[p.pos][1];
 const ovOf = (sk,g) => SK.reduce((a,k)=>a+sk[k]*WG[g][k],0), ov = () => ovOf(S.p.sk,grp());
@@ -21,7 +21,7 @@ function dateOf(w,d){const y=S.y;const b=w<=11?monday(y,7,17):w<=24?monday(y+1,1
 const roundOf = w => w>=1&&w<=11?w-1:w>=13&&w<=23?w-2:-1;
 const memo = {};
 const members = (c,t) => {const key=c+t+S.y,sg=S.tier.join('');if(memo.sg!==sg){for(const k in memo)delete memo[k];memo.sg=sg;}return (memo[key]||=members0(c,t)).slice();};
-const members0 = (c,t) => {const o=CC.indexOf(c)*24,a=[];for(let i=o;i<o+24;i++)if(S.tier[i]===t)a.push(i);return a.sort((x,y)=>hash(x+'s'+S.y)-hash(y+'s'+S.y));};
+const members0 = (c,t) => {const o=CC.indexOf(c)*24,q=144+CC.indexOf(c)*12,a=[];for(let i=o;i<o+24;i++)if(S.tier[i]===t)a.push(i);for(let i=q;i<q+12;i++)if(S.tier[i]===t)a.push(i);return a.sort((x,y)=>hash(x+'s'+S.y)-hash(y+'s'+S.y));};
 function pairs(c,t,r){const a=members(c,t),n=a.length,q=r%11,o=[];const rot=[a[0],...a.slice(1).map((_,i)=>a[1+(i+q)%(n-1)])];
   for(let i=0;i<n/2;i++){let h=rot[i],w=rot[n-1-i];if((i?i:q)%2)[h,w]=[w,h];if(r>=11)[h,w]=[w,h];o.push([h,w]);}return o;}
 const table = (c,t) => members(c,t).sort((a,b)=>S.T[b][6]-S.T[a][6]||(S.T[b][4]-S.T[b][5])-(S.T[a][4]-S.T[a][5])||S.T[b][4]-S.T[a][4]||S.str[b]-S.str[a]);
@@ -34,7 +34,11 @@ function matchAt(w,d){
   if(d===5&&roundOf(w)>=0){const p=pairs(cCty(c),S.tier[c],roundOf(w)).find(p=>p.includes(c));return mk('liga',LG[cCty(c)].n[S.tier[c]],`matchday ${roundOf(w)+1}`,p[0],p[1]);}
   const ko=(k,T,r,nm)=>{if(!T||T.r!==r)return null;for(let i=0;i<T.t.length;i+=2)if(T.t[i]===c||T.t[i+1]===c)return mk(k,nm,RN[r],T.t[i],T.t[i+1],1);return null;};
   if(d===2&&w in CUPW||w===W_END&&d===5)return ko('puchar',S.cup,w===W_END?3:CUPW[w],S.cup?.n);
-  if(d===2&&w in EURW||w===W_END&&d===2)return ko('euro',S.euro,w===W_END?3:EURW[w],euroName);
+  if(w===W_END&&(d===0||d===3))return poMatch(d);
+  if(d===2&&w===0)return ko('super',S.sup,3,S.sup?.n);if(d===2&&w===1)return ko('super',S.esup,3,S.esup?.n);
+  if(d===2&&w in LCUPW)return ko('lpuchar',S.lcup,LCUPW[w],S.lcup?.n);
+  if(d===2)for(const [k,T] of [['euro',S.euro],['euro2',S.euro2]])if(T){if(T.g&&T.gi<3){if(T.gi===EURG[w])for(let j=0;j<4;j++)for(const [a,b] of GP[T.gi])if(T.g[j][a]===c||T.g[j][b]===c)return mk(k,T.n,`group ${'ABCD'[j]}, match ${T.gi+1}`,T.g[j][a],T.g[j][b]);}
+    else{const m=ko(k,T,w===W_END?3:euW(T)[w],T.n||euroName);if(m)return m;}}
   if(d===2&&NATW.includes(w)&&S.nat?.w===w)return mk('kadra','Qualifiers','national team',S.p.nat,S.nat.o,0,1);
   if(w>=W_T0&&(d===2||d===5)&&S.tour&&S.tour.in){const T=S.tour,i=(w-W_T0)*2+(d===5?1:0);
     if(i<3){for(const g of T.g)for(const [a,b] of GP[i])if(g[a]===S.p.nat||g[b]===S.p.nat)return mk('turniej',T.n,`group, match ${i+1}`,g[a],g[b],0,1);}
@@ -55,12 +59,14 @@ function simDay(res){
   const w=S.w,d=S.d,r=roundOf(w);
   const go=(h,a,nat,ko)=>{const mine=res&&((res.h===h&&res.a===a)&&res.nat===nat);let [x,y]=mine?res.sc:simScore(tStr(h,nat),tStr(a,nat),ko===3||nat);
     let win=x>y?h:y>x?a:mine&&res.win!=null?res.win:(R()<.5?h:a);return {x,y,win,mine};};
-  if(d===5&&r>=0){S.last=[];for(const c of CC)for(const t of [0,1])for(const [h,a] of pairs(c,t,r)){const g=go(h,a,0,0);tabAdd(h,a,g.x,g.y);
+  if(d===5&&r>=0){S.last=[];for(const c of CC)for(const t of [0,1,2])for(const [h,a] of pairs(c,t,r)){const g=go(h,a,0,0);tabAdd(h,a,g.x,g.y);
       if(c===cCty(S.club)&&t===S.tier[S.club]){S.last.push([h,a,g.x,g.y]);for(const [i,n] of [[h,g.x],[a,g.y]]){for(let k=0;k<n;k++)if(R()<.42&&!(g.mine&&i===S.club&&grp()==='ATT'))S.sc[i]=(S.sc[i]||0)+1;}}}}
   const ko=(T,rr,nm)=>{if(!T||T.r!==rr)return;const o=[];T.log=[];for(let i=0;i<T.t.length;i+=2){const g=go(T.t[i],T.t[i+1],0,rr);o.push(g.win);T.log.push([T.t[i],T.t[i+1],g.x,g.y,g.win]);}
     const had=T.t.includes(S.club);T.t=o;T.r++;if(rr===3){T.win=o[0];if(o[0]===S.club){trophy(nm);}else news(nm,`${cName(o[0])} win the trophy.`);}else if(had&&o.includes(S.club))news(nm,`You're through! Next round: ${RN[rr+1]}.`);else if(had)news(nm,`You're out. Stage: ${RN[rr]}.`);};
   if(d===2&&w in CUPW)ko(S.cup,CUPW[w],S.cup.n);if(w===W_END&&d===5)ko(S.cup,3,S.cup.n);
-  if(d===2&&w in EURW)ko(S.euro,EURW[w],euroName);if(w===W_END&&d===2)ko(S.euro,3,euroName);
+  if(d===2){if(w===0)ko(S.sup,3,S.sup?.n);if(w===1)ko(S.esup,3,S.esup?.n);if(w in LCUPW)ko(S.lcup,LCUPW[w],S.lcup?.n);
+    for(const T of [S.euro,S.euro2])if(T){if(w in EURG)euDay(T,EURG[w],go);if(w in euW(T))ko(T,euW(T)[w],T.n||euroName);if(w===W_END)ko(T,3,T.n||euroName);}}
+  if(w===W_END&&(d===0||d===3))poDay(d,go);
   if(w>=W_T0&&(d===2||d===5)&&S.tour)tourStep((w-W_T0)*2+(d===5?1:0),go);
 }
 function tourStep(i,go){const T=S.tour;if(T.win)return;
@@ -71,7 +77,7 @@ function tourStep(i,go){const T=S.tour;if(T.win)return;
     if(o.length===1){T.win=o[0];if(T.in&&o[0]===S.p.nat)trophy(T.n);else news(T.n,`The champions: ${NAT[o[0]][0]}.`);}else if(had&&!o.includes(S.p.nat))news(T.n,'Your tournament is over.');}
   if(T.in&&T.ko&&!T.ko.includes(S.p.nat))T.out=true;}
 const tourTab = g => [...g].sort((a,b)=>S.tour.t[b][3]-S.tour.t[a][3]||(S.tour.t[b][1]-S.tour.t[b][2])-(S.tour.t[a][1]-S.tour.t[a][2])||NAT[b][1]-NAT[a][1]);
-function trophy(n){S.troph.push({n,y:S.y});S.sea.tr.push(n);S.fame=cl(S.fame+(n===euroName?9:5));S.mor=cl(S.mor+15);S.fans=cl(S.fans+8);news('Trophy!',`${n}: winners! You lift the trophy with your team.`);}
+function trophy(n,f){S.troph.push({n,y:S.y});S.sea.tr.push(n);S.fame=cl(S.fame+(f??TROF[n]??(/Super|League Cup/.test(n)?2:5)));S.mor=cl(S.mor+15);S.fans=cl(S.fans+8);news('Trophy!',`${n}: winners! You lift the trophy with your team.`);}
 
 /* ---------- skład ---------- */
 function squad(i,nat){const c=nat?null:cCty(i),st=tStr(i,nat),base=NM[nat?(CC.includes(i)?i:CC[Math.floor(hash(i)*6)]):c].split(' '),k=S.y>>1;const o=[];
@@ -118,16 +124,17 @@ function endDay(){ // zwraca zdarzenie do pokazania albo null
   S.en=cl(S.en+nightE());if(S.inj>0&&--S.inj===0)news('Back again','The doctors give the green light. You can play again.');
   const b=60+(S.own.mieszk?6:0)+(S.own.dom?6:0);S.mor+=(b-S.mor)*.05;S.played=false;S.d++;
   if(S.d>6){S.d=0;weekEnd();S.w++;if(S.w===7||S.w===19)natCall();
-    if(S.w===12){S.offers=mkOffers(1);S.phase='zima';S.en=100;news('Winter break','The first half of the season is done. The winter transfer window opens.');}
+    if(S.w===12){S.offers=mkOffers(1);S.phase='zima';S.en=100;S.bidN=null;news('Winter break','The first half of the season is done. The winter transfer window opens.');}
     if(S.w===W_T0){seasonEnd();return null;}
     if(S.w>W_TE||S.tour?.out&&S.w>=W_T0){endTour();return null;}
-    fillPlan(S.tpl);}
+    if(S.w===W_END&&S.phase==='sezon')mkPO();fillPlan(S.tpl);}
+  marketDay();
   if(S.tour?.out&&S.w>=W_T0){endTour();return null;}
   if(S.w<W_T0&&R()<.075&&S.evL!==S.w){S.evL=S.w;let i;do i=ri(0,EV.length-1);while((S.evU||[]).includes(i));S.evU=[...(S.evU||[]),i].slice(-9);return i;}
   return null;
 }
 function weekEnd(){const n=Math.round(S.con.wage*(1-LG[cCty(S.club)].tax/100));let sp=0;S.spon=S.spon.filter(i=>{const ok=S.fame>=SPON[i][1]-8;if(!ok)news('Sponsor',`${SPON[i][0]}: deal over, your fame has dropped.`);else sp+=SPON[i][2];return ok;});
-  const cost=Math.round(S.con.wage*.18);S.cash+=n+sp-cost;S.fin=[n,sp,-cost];langUp(.12);S.form+=(55-S.form)*.03;const q=rel();S.rel=q+(55-q)*.015;if(q<20&&!S.relA){S.relA=1;news('Cold war with the club','The board has had enough. A place in the team and a new deal are harder to get. Fix it before it is too late.');}if(q>30)S.relA=0;S.wkp=S.wk;S.wk={};}
+  const cost=Math.round(S.con.wage*.18);S.cash+=n+sp-cost;S.fin=[n,sp,-cost];langUp(.12);S.form+=(55-S.form)*.03;const q=rel();S.rel=q+(55-q)*.015;if(q<20&&!S.relA){S.relA=1;news('Cold war with the club','The board has had enough. A place in the team and a new deal are harder to get. Fix it before it is too late.');}if(q>30)S.relA=0;S.wkp=S.wk;S.wk={};if(S.phase==='sezon'&&S.w<W_END)intWeek();}
 /* ---------- relacje z klubem i trening specjalny ---------- */
 function rel(){return S.rel??(S.rel=55);}
 const clubFree = () => S.relW!==S.y*100+S.w;
@@ -240,20 +247,22 @@ function autoPlay(M){M.auto=1;for(let i=0;i<400;i++){const e=step(M);if(!e)conti
 /* ---------- sezon i transfery ---------- */
 const newSea = () => ({m:0,g:0,a:0,rs:0,lg:0,cs:0,tr:[],ov0:0});
 function startSeason(){S.spN=0;S.w=0;S.d=0;S.phase='sezon';S.T=S.str.map(()=>[0,0,0,0,0,0,0]);S.sc={};S.last=[];S.res=[];S.sea=newSea();S.sea.ov0=ov();S.wk={};S.plan=Array.from({length:7},()=>[null,null,null]);S.tour=null;S.nat=null;S.played=false;S.en=100;S.offers=[];
-  const c=cCty(S.club),o=members(c,0).concat(members(c,1).sort((a,b)=>S.str[b]-S.str[a]).slice(0,4));if(!o.includes(S.club))o[15]=S.club;o.sort(()=>R()-.5);S.cup={n:LG[c].cup,t:o,r:0};
-  const e=(S.eq||CC.flatMap(c=>members(c,0).sort((a,b)=>S.str[b]-S.str[a]).slice(0,3)).sort((a,b)=>S.str[b]-S.str[a]).slice(0,16)).slice();e.sort(()=>R()-.5);S.euro={t:e,r:0};
-  fillPlan(S.tpl);if(S.euro.t.includes(S.club))news(euroName,'Your club plays in Europe this season!');}
+  startCups();
+  fillPlan(S.tpl);for(const T of [S.euro,S.euro2])if(T.t.includes(S.club))news(T.n,`Your club plays in the ${T.n} this season!`);if(S.sup.t.includes(S.club))news(S.sup.n,'The season opens with a final on Wednesday!');}
 function seasonEnd(){
-  const c=S.club,cc=cCty(c),t=S.tier[c],pl=place(c),b=S.sea,ln=LG[cc].n[t];if(pl===1)trophy(ln);
+  const c=S.club,cc=cCty(c),t=S.tier[c],pl=place(c),b=S.sea,ln=LG[cc].n[t];if(pl===1)trophy(ln,[5,3,2][t]);
   const rep=scorers();if(rep[0]?.me&&S.sea.lg>7){b.tr.push('Top scorer');S.troph.push({n:'Top scorer',y:S.y});S.fame=cl(S.fame+4);}
-  const avg=b.m?b.rs/b.m:0;if(b.m>18&&avg>=7.35&&ov()>=85&&S.str[c]>=80&&R()<(avg-7.1)*1.6+b.tr.length*.12){b.tr.push('World Player of the Year');S.troph.push({n:'World Player of the Year',y:S.y});S.fame=cl(S.fame+10);news('Best in the world','You collect the award for the best player of the season.');}
+  const avg=b.m?b.rs/b.m:0;S.gala=mkGala();
   S.hist.push({y:S.y,c,t,pl,m:b.m,g:b.g,a:b.a,avg,ov:Math.round(ov()),tr:[...b.tr]});
   // awanse, spadki i kwalifikacja do pucharów
-  S.eq=CC.flatMap(k=>table(k,0).slice(0,3).map((i,j)=>[i,j,S.str[i]])).sort((a,b)=>(a[1]>1)-(b[1]>1)||b[2]-a[2]).slice(0,16).map(x=>x[0]);
-  const mv=[];for(const k of CC){const a=table(k,0).slice(-2),u=table(k,1).slice(0,2);mv.push([a,u]);}
-  for(const [a,u] of mv){for(const i of a){S.tier[i]=1;S.str[i]-=3;}for(const i of u){S.tier[i]=0;S.str[i]+=3;}}
-  const mt=S.tier[c];S.moved=mt<t?1:mt>t?-1:0;if(S.moved)news(S.moved>0?'Promoted!':'Relegated',S.moved>0?`Next year you play in the ${LG[cc].n[0]}.`:'Next year you play in the second tier.');
-  for(let i=0;i<144;i++){const k=CC[i/24|0],[lo,hi]=LG[k].s[i%24<12?0:1],bs=hi-(hi-lo)*(i%12)/11;S.str[i]=cl(S.str[i]+(bs-S.str[i])*.12+(R()-.5)*3.4,42,92);}
+  [S.eq,S.eq2]=euQual();S.chs=Object.fromEntries(CC.map(k=>[k,table(k,0).slice(0,2)]));S.cwin=S.cup?.win!=null?{c:cCty(S.cup.win),i:S.cup.win}:null;
+  if(!S.po)mkPO();const sim=(h,a,n,k)=>{const [x,y]=simScore(S.str[h],S.str[a],k===3);return {win:x>y?h:y>x?a:R()<.5?h:a};};poDay(0,sim);poDay(3,sim);
+  const up=[],dn=[];for(const k of CC)for(const q of [0,1]){dn.push(...table(k,q).slice(-2));up.push(...table(k,q+1).slice(0,2));}for(const p of S.po)if(p.win===p.w){up.push(p.w);dn.push(p.x);}
+  for(const i of up){S.tier[i]--;S.str[i]+=2.5;}for(const i of dn){S.tier[i]++;S.str[i]-=2.5;}
+  const mt=S.tier[c];S.moved=t-mt;if(S.moved)news(S.moved>0?'Promoted!':'Relegated',`Next year you play in the ${LG[cc].n[mt]}.`);
+  // siła wraca do poziomu klubu, ale kto awansował, ten dorasta do nowej ligi; klub gracza utrzymuje swój postęp
+  if(S.str[c]<84)S.str[c]+=Math.min(2,b.tr.length*.6);
+  for(let i=0;i<216;i++){const k=cCty(i),h=homeT(i),q=S.tier[i],[lo,hi]=LG[k].s[h];let bs=hi-(hi-lo)*(i%12)/11;if(q<h)bs=Math.max(bs,LG[k].s[q][0]+1.5);if(q>h)bs=Math.min(bs,LG[k].s[q][1]-1);if(i===c)bs=Math.max(bs,S.str[i]-4);S.str[i]=cl(S.str[i]+(bs-S.str[i])*.15+(R()-.5)*3.2,36,92);}
   S.sum={y:S.y,c,pl,ln,t,...b,avg,ov1:ov(),tr:[...b.tr]};S.phase='podsum';
 }
 function afterSummary(){const y=S.y+1;
@@ -270,22 +279,22 @@ function toSummer(){S.phase='lato';S.p.age++;S.con.y--;S.inj=0;S.ban=0;
   if(p.age>=31)for(const k of SK)p.sk[k]=cl(p.sk[k],20,99);
   S.offers=mkOffers(0);S.renew=S.con.y<=1?renewal():null;S.fund=Math.round((S.fund||0)*(1.01+R()*.07));}
 function renewal(){const r=roleAt();if(rel()<15)return null;if(r===0&&S.con.y<=0&&R()<.5)return null;return {i:S.club,wage:Math.max(Math.round(S.con.wage*.8),Math.round(wageFor(ov(),cCty(S.club),[.85,1,1.15][r])*(1+(rel()-55)/300)/5)*5),yr:3,role:r,fee:0,pat:3,ren:1};}
-function mkOffers(win){const o=ov(),av=S.sea.m?S.sea.rs/S.sea.m:6.3,hot=(av-6.6)*4+(S.fame-30)/25+(S.p.age<22?2:0);
-  const cand=S.str.map((s,i)=>i).filter(i=>i!==S.club&&S.str[i]>=o-7&&S.str[i]<=o+3+cl(hot,-2,5));const w=S.wantT?2:0;S.wantT=0;const n=(win?(R()<.6?ri(1,2):0):cl(3+Math.round(hot/2),2,5))+w,out=[];
+function mkOffers(win){const o=ov(),av=S.sea.m?S.sea.rs/S.sea.m:6.3,hot=(av-6.6)*4+(S.fame-30)/25+(S.p.age<22?2:0),out=[];
+  const cand=S.str.map((s,i)=>i).filter(i=>i!==S.club&&S.str[i]>=o-7&&S.str[i]<=o+3+cl(hot,-2,5));const w=S.wantT?2:0;S.wantT=0;for(const x of ints().filter(x=>x.v>=50&&inReach(x.i,4)).sort((a,b)=>b.v-a.v).slice(0,4))out.push(mkOffer(x.i));const n=(win?(R()<.35?1:0):cl(3+Math.round(hot/2),2,5))+w;
   let pool=cand.length?cand:S.str.map((s,i)=>[Math.abs(s-o),i]).sort((a,b)=>a[0]-b[0]).slice(1,9).map(x=>x[1]).filter(i=>i!==S.club);
-  while(out.length<n&&pool.length){pool.sort((a,b)=>S.str[b]+R()*14-S.str[a]-R()*14);const i=pool.shift();if(out.filter(x=>cCty(x.i)===cCty(i)).length>1)continue;const r=roleAt(i,0,1);
-    out.push({i,wage:wageFor(o,cCty(i),[.85,1,1.12][r]*(.95+R()*.25)*(S.tier[i]?.85:1.05)),yr:ri(2,5),role:r,fee:S.con.y>0?Math.round(value()*(.8+R()*.5)/1e4)*1e4:0,pat:3});}
+  pool=pool.filter(i=>!out.some(x=>x.i===i));
+  while(out.length<n&&pool.length){pool.sort((a,b)=>S.str[b]+R()*14-S.str[a]-R()*14);const i=pool.shift();if(out.filter(x=>cCty(x.i)===cCty(i)).length>1)continue;out.push(mkOffer(i));}
   return out.sort((a,b)=>S.str[b.i]-S.str[a.i]);}
 const askP = (o,m) => cl(.92-(m-1)*2.6+(S.fame-30)*.003+(3-o.pat)*-.12,.05,.95);
 function sign(o,winter){const old=S.club;if(o.ren){S.con={wage:o.wage,y:o.yr,role:o.prom?2:0};news('New contract',`You stay at the club. ${money(o.wage)} a week.`);return;}
-  S.club=o.i;S.con={wage:o.wage,y:o.yr,role:o.prom?2:0};S.coach=52;S.rel=55;S.wantT=0;S.relA=0;S.fans=45;S.cash+=Math.round(o.wage*3);S.fame=cl(S.fame+Math.max(0,(S.str[o.i]-S.str[old])*.25));S.clubs=(S.clubs||1)+1;
+  S.int=ints().filter(x=>x.i!==o.i);S.bidN=null;if(cCty(old)!==cCty(o.i)||S.tier[old]!==S.tier[o.i])S.sea.lg=0;S.club=o.i;S.con={wage:o.wage,y:o.yr,role:o.prom?2:0};S.coach=52;S.rel=55;S.wantT=0;S.relA=0;S.fans=45;S.cash+=Math.round(o.wage*3);S.fame=cl(S.fame+Math.max(0,(S.str[o.i]-S.str[old])*.25));S.clubs=(S.clubs||1)+1;
   news('Transfer!',`New club: ${cName(o.i)}. Signing bonus: ${money(o.wage*3)}.`);if(cCty(o.i)===S.p.nat)S.lang[S.p.nat]=8;S.mor=cl(S.mor+8);S.offers=[];}
 function scorers(){const c=cCty(S.club),a=members(c,S.tier[S.club]).map(i=>({n:squad(i).find(x=>x.p==='N').n,i,g:S.sc[i]||0}));a.push({n:S.p.name,i:S.club,g:S.sea.lg,me:1});return a.sort((x,y)=>y.g-x.g||(x.me?-1:1));}
 function newCareer(c){
   const g=POS[c.pos][1],w=WG[g],sk={},cap={},b=BG[c.bg][2],pot=ri(87,94);
   for(const k of SK)sk[k]=40+w[k]*34+(b[k]||0)+R()*3;let d=48-ovOf(sk,g);for(const k of SK){sk[k]=cl(sk[k]+(w[k]?d:0),18,70);cap[k]=cl(pot-9+w[k]*42+(b[k]||0)*.8+(w[k]?0:-22),35,98);}
-  const str=[],tier=[];CC.forEach(k=>{for(let j=0;j<24;j++){const t=j<12?0:1,[lo,hi]=LG[k].s[t];str.push(hi-(hi-lo)*(j%12)/11+(R()-.5)*2);tier.push(t);}});
+  const str=[],tier=[];CC.forEach(k=>{for(let j=0;j<24;j++){const t=j<12?0:1,[lo,hi]=LG[k].s[t];str.push(hi-(hi-lo)*(j%12)/11+(R()-.5)*2);tier.push(t);}});CC.forEach(k=>{for(let j=0;j<12;j++){const [lo,hi]=LG[k].s[2];str.push(hi-(hi-lo)*j/11+(R()-.5)*2);tier.push(2);}});
   S={v:1,p:{name:c.name.trim().slice(0,24)||'Jack New',nat:c.nat,pos:c.pos,age:17,look:c.look,sk,cap,num:c.pos==='BR'?1:c.pos==='N'?9:ri(12,39)},y:2026,str,tier,club:c.club,con:{wage:wageFor(48,cCty(c.club),.9),y:2,role:2},en:100,form:55,mor:70,cash:3000,fame:3,coach:50,rel:55,fans:40,lang:{[c.nat]:8},inj:0,ban:0,own:{},spon:[],fund:0,sty:c.sty,styY:0,focus:'auto',tpl:'balans',news:[],unread:0,troph:[],hist:[],tot:{m:0,g:0,a:0},natS:newSea(),lastR:[],w:0,d:0,fin:null};
   startSeason();news('First contract',`Welcome to ${cName(S.club)}. Your locker is waiting.`);}
-const starters = c => {const o=CC.indexOf(c)*24+12;return [o+4,o+8,o+11];};
+const starters = c => {const o=CC.indexOf(c)*24+12;return [o+5,o+10,144+CC.indexOf(c)*12+3];};
 const legacy = () => Math.round(S.tot.g*2+S.tot.a*1.5+S.tot.m*.5+S.troph.length*40+S.natS.m*3+Math.max(0,...S.hist.map(h=>h.ov))*4);

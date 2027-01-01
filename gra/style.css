@@ -105,3 +105,13 @@ header{display:flex;gap:16px;align-items:center;padding:8px 16px}header>.row{gap
 @media(min-width:700px) and (min-aspect-ratio:5/4) and (max-height:520px){[data-v=mecz] .pan{padding:12px;gap:8px}.opts{gap:7px}.opt{padding:7px 10px;gap:10px}.pc{width:56px;height:56px}.pc b{font-size:23px}#scr{padding:12px 16px}.foot{padding:8px 16px}.b{min-height:44px}.shirt{max-height:170px}.hitb{min-height:64px}}
 
 .brand h1,header .logo span{line-height:.95}.brand em,header .logo em{display:block;color:var(--gold);font-size:.62em;letter-spacing:.04em}
+
+/* transfery, puchary, gala */
+.ext .wide{grid-column:span 2}.seg.s5{gap:5px}.seg.s5 button{flex:1 1 auto;padding:6px 7px;font-size:14px}.seg.s3 button{flex:1;padding:6px 4px;font-size:14px}
+tr.po td:first-child{color:var(--mid)}tr.eu td:first-child{color:var(--blue)}.leg{display:flex;flex-wrap:wrap;gap:4px 14px}.leg .up{color:var(--gr)}.leg .po{color:var(--mid)}.leg .eu{color:var(--blue)}.leg .dn{color:var(--red)}
+.cupc{display:block}.cupc>*+*{margin-top:12px}.cupc summary{cursor:pointer;list-style:none}.cupc summary::-webkit-details-marker{display:none}.cupc summary h2{font-size:24px}
+.tie{display:grid;grid-template-columns:22px 1fr 16px 1fr 22px;gap:8px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid #29403a}.tie .crest{width:22px;height:26px}.tie b{text-align:center;color:var(--dim)}.tie span:nth-of-type(2){text-align:right}.tie.me{color:var(--gold);font-weight:600}
+.int{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid #29403a}
+.gala{position:relative;display:grid;gap:10px;padding:20px 14px;border-radius:12px;overflow:hidden;background:radial-gradient(90% 46% at 50% 14%,#5b4712,#2a2410 55%,#15180f);border:1px solid #7a6021}.gala.me{border-color:#f3c23f;box-shadow:0 0 34px #f3c23f44}.awi{width:132px;height:128px;margin:0 auto;filter:drop-shadow(0 8px 18px #0009)}.gala.op .awi{width:96px;height:93px}.gala .li{background:#0007;border-color:#5d4b20}.gala .li.on{border-color:var(--gold)}.gala .li .crest{width:28px;height:33px}.gala .ps{width:30px;color:#f3c23f}.gala .win h1{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-14px;width:8px;height:13px;animation:fall 2.6s linear 2 both}@keyframes fall{to{transform:translateY(760px) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}.gala .win h1{animation:none}}

@@ -24,12 +24,12 @@ const NAT = {
   ma:['Morocco',82,'o#c02a33,#1d7547,#c02a33',0], ng:['Nigeria',76,'v#1b8a52,#fff,#1b8a52',0], sn:['Senegal',78,'v#1c8d50,#f7dd45,#dc2f3b',0], mx:['Mexico',77,'v#1c7450,#fff,#ca2738',0]};
 const CC = ['pl','en','es','de','it','fr'];
 const LG = {
-  pl:{n:['Eagle League','Eagle League 2'],s:[[56,73],[44,57]],tax:19,w:.8,lang:'Polish',cup:'Poland Cup'},
-  en:{n:['Royal League','Royal League 2'],s:[[69,90],[51,67]],tax:40,w:1.5,lang:'English',cup:'England Cup'},
-  es:{n:['Iberian League','Iberian League 2'],s:[[67,90],[50,65]],tax:30,w:1.15,lang:'Spanish',cup:'Spain Cup'},
-  de:{n:['Federal League','Federal League 2'],s:[[67,89],[50,66]],tax:35,w:1.15,lang:'German',cup:'Germany Cup'},
-  it:{n:['Italica League','Italica League 2'],s:[[66,88],[49,64]],tax:32,w:1.1,lang:'Italian',cup:'Italy Cup'},
-  fr:{n:['Gallic League','Gallic League 2'],s:[[64,88],[49,63]],tax:33,w:1.05,lang:'French',cup:'France Cup'}};
+  pl:{n:['Eagle League','Eagle League 2','Eagle League 3'],s:[[56,73],[44,57],[38,49]],tax:19,w:.8,lang:'Polish',cup:'Poland Cup'},
+  en:{n:['Royal League','Royal League 2','Royal League 3'],s:[[69,90],[51,67],[42,54]],tax:40,w:1.5,lang:'English',cup:'England Cup'},
+  es:{n:['Iberian League','Iberian League 2','Iberian League 3'],s:[[67,90],[50,65],[41,53]],tax:30,w:1.15,lang:'Spanish',cup:'Spain Cup'},
+  de:{n:['Federal League','Federal League 2','Federal League 3'],s:[[67,89],[50,66],[41,53]],tax:35,w:1.15,lang:'German',cup:'Germany Cup'},
+  it:{n:['Italica League','Italica League 2','Italica League 3'],s:[[66,88],[49,64],[40,52]],tax:32,w:1.1,lang:'Italian',cup:'Italy Cup'},
+  fr:{n:['Gallic League','Gallic League 2','Gallic League 3'],s:[[64,88],[49,63],[40,52]],tax:33,w:1.05,lang:'French',cup:'France Cup'}};
 // 24 kluby na kraj: 12 najwyższej ligi (od najsilniejszego), potem 12 zaplecza
 const CLN = {
 pl:'Syrena Warsaw|Koziołki Poznań|Smok Krakow|Sowa Częstochowa|Neptun Gdańsk|Kuźnia Zabrze|Tkacz Łódź|Krasnal Wrocław|Żubr Białystok|Kotwica Szczecin|Szyb Katowice|Koziorożec Lublin|Piernik Toruń|Bryza Gdynia|Olimpijczyk Opole|Wieża Radom|Dzwon Kielce|Rzeka Bydgoszcz|Brama Rzeszów|Jeziorak Olsztyn|Hejnał Tarnów|Winnica Zielona Góra|Skała Nowy Sącz|Mewa Koszalin',
@@ -38,6 +38,14 @@ es:'Corona Madrid|Barcelona Catalana|Madrid Oso|Seville Giralda|Bilbao Hierro|Va
 de:'Munich Isar|Dortmund Zeche|Leipzig Messe|Leverkusen Werk|Berlin Bär|Frankfurt Main|Stuttgart Neckar|Hamburg Hafen|Bremen Musikanten|Cologne Dom|Mainz Druck|Freiburg Wald|Gelsenkirchen Kohle|Hanover Leine|Nuremberg Burg|Düsseldorf Rhein|Karlsruhe Fächer|Bochum Stahl|Kiel Förde|Augsburg Fugger|Dresden Elbe|Bielefeld Teuto|Rostock Kogge|Magdeburg Halb',
 it:'Milan Biscione|Turin Toro Nero|Naples Vesuvio|Milan Duomo|Rome Lupa|Rome Aquila|Bergamo Alta|Florence Giglio|Bologna Torri|Genoa Lanterna|Verona Arena|Udine Friuli|Palermo Conca|Bari Levante|Parma Ducale|Cagliari Mori|Venice Leone|Lecce Barocco|Empoli Vetro|Perugia Grifo|Ancona Dorica|Pisa Torre|Modena Motori|Trieste Bora',
 fr:'Paris Lumière|Marseille Phare|Lyon Rhône|Monaco Rocher|Lille Nord|Nice Azur|Rennes Hermine|Lens Mineurs|Strasbourg Cigogne|Nantes Loire|Bordeaux Vigne|Montpellier Soleil|Toulouse Violette|Saint-Étienne Forge|Reims Sacre|Brest Rade|Metz Lorraine|Grenoble Alpes|Dijon Moutarde|Caen Normand|Ajaccio Maquis|Le Havre Port|Tours Château|Angers Ardoise'};
+// trzecia liga: po 12 klubów na kraj, numery od 144
+const CL3 = {
+pl:'Płomień Legnica|Orzeł Suwałki|Bór Piła|Hutnik Elbląg|Czarni Zamość|Fala Kołobrzeg|Górnik Jaworzno|Lotnik Mielec|Dąb Leszno|Iskra Siedlce|Warta Konin|Gryf Słupsk',
+en:'Reading Biscuits|Swindon Rail|Wigan Cotton|Exeter Ramparts|Lincoln Bells|York Minster|Carlisle Border|Blackpool Lights|Ipswich Plough|Luton Hatters Row|Burton Brew|Bath Romans',
+es:'Huelva Mina|Lugo Muralla|Cartagena Puerto|Albacete Navaja|Logroño Rioja|Salamanca Plaza|Cáceres Cigüeña|Girona Onyar|Tarragona Arco|León Catedral|Jaén Olivo|Toledo Espada',
+de:'Aachen Kaiser|Kassel Herkules|Ulm Münster|Münster Pleister|Lübeck Holsten|Erfurt Krämer|Jena Optik|Trier Porta|Würzburg Franken|Regensburg Donau|Osnabrück Hase|Cottbus Spree',
+it:'Catania Etna|Foggia Grano|Siena Palio|Ravenna Mosaico|Cremona Violino|Ferrara Estense|Livorno Porto|Salerno Golfo|Vicenza Palladio|Como Lago|Taranto Ionio|Novara Riso',
+fr:'Nancy Chardon|Amiens Somme|Troyes Champagne|Orléans Pucelle|Limoges Porcelaine|Avignon Pont|Pau Pyrénées|Valence Drôme|Nîmes Arènes|Colmar Alsace|Laval Mayenne|Bayonne Basque'};
 const NM = {
 pl:'Nowak Kowal Wrona Zając Sikora Dudek Baran Wilk Lis Mazur Krawiec Górski Pawlik Stępień Czajka Jastrząb Urban Bielik',
 en:'Walker Hughes Barnes Cole Foster Reed Shaw Marsh Doyle Bennett Pike Holt Archer Webb Quinn Nash Frost Ellis',
