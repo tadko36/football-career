@@ -69,7 +69,7 @@ const MOM = {
   {t:'Cut it back to the spot',s:['POD','MEN'],b:.62,r:'ast:.55'},{t:'Shoot from a tight angle',s:['STR'],b:.29,r:'gol',f:.2},{t:'Nutmeg and drive at goal',s:['TEC'],b:.36,r:'dalej:sam',f:.4}]},
  kontra:{g:'ATT WING',l:[.62,.45],x:'Counter-attack! Three on two and you\'re carrying the ball.',o:[
   {t:'Through ball to a teammate',s:['POD'],b:.52,r:'ast:.5'},{t:'Go all the way alone',s:['TEM','TEC'],b:.42,r:'dalej:sam',f:.2},{t:'Slow down and keep the ball',s:['MEN'],b:.86,r:'plus'}]},
- wolny:{dr:'sp',g:'MID WING ATT',l:[.74,.42],x:'Free kick, twenty metres out. The wall is set and it\'s all yours.',o:[
+ wolny:{dr:'sp',g:'MID WING ATT',l:[.74,.42],x:'Free kick outside the box. The wall is set and it\'s all yours.',o:[
   {t:'Over the wall, top corner',s:['TEC','STR'],b:.17,r:'gol',f:.4},{t:'Hard and low under the wall',s:['STR','MEN'],b:.15,r:'gol',f:.3},{t:'Cross it to the centre-back',s:['POD'],b:.58,r:'ast:.28'}]},
  karny:{dr:'s',g:'',l:[.885,.5],pen:1,x:'Penalty! The keeper dances on his line, the ball is on the spot.',o:[
   {t:'Placed by the post',s:['STR','MEN'],b:.76,r:'gol'},{t:'Power under the bar',s:['STR'],b:.73,r:'gol'},{t:'Panenka',s:['TEC','MEN'],b:.6,r:'gol',f:.4}]},

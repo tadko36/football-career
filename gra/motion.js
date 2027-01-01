@@ -86,11 +86,14 @@ function move(dt,now){
     if(g.t>=g.stop){L.legs.shift();if(L.legs[0])L.legs[0].f={x:b.x,y:b.y};else if(g.man&&!L.tg){L.own=g.man;L.pos=g.man.t?0:1;g.man.next=0;L.passAt=now+(350+R()*1300)/f;}g.fn?.();}}
   else if(L.own){const o=L.own,s=Math.hypot(o.vx,o.vy)||1;b.h=0;b.x+=(o.x+o.vx/s*.011-b.x)*Math.min(1,dt*14);b.y+=(o.y+o.vy/s*.017-b.y)*Math.min(1,dt*14);if(L.ph==='run'&&!L.tg&&!(L.kick>0)&&now>L.passAt)passNow();}
 }
-/* kamera: zbliżenie na akcję */
-function camera(W,H,dt){const C=L.cam;let z=1,ox=0,oy=0;
-  if(L.ph==='mom'){const b=L.ball0,r=b.x>.45||LAY[L.id];z=Math.min(2.15,1/((r?1.04-(b.x-.07):b.x+.24)),1/(Math.abs(b.y-.5)+.3));z=Math.max(1,z);ox=r?W-W/z:0;oy=cl(H*(.5+(b.y-.5)*.5)-H/z/2,0,H-H/z);}
-  if(L.play){const b=L.ball;z=1.4;ox=cl(b.x*W-W/z/2,0,W-W/z);oy=cl(b.y*H-H/z/2,0,H-H/z);}
-  const k=Math.min(1,dt*4.5);C.z+=(z-C.z)*k;C.x+=(ox-C.x)*k;C.y+=(oy-C.y)*k;return C;}
+/* kamera: w grze jedzie za piłką na całą szerokość, w akcji kadruje piłkę, bramkę i partnerów */
+function camera(W,H,dt){const C=L.cam,b=L.ball;let z=W/72,x=b.x*MX,y=MY/2,first=!C.z;
+  if(L.ph==='mom'){const q=L.ball0,up=q.x>.45||LAY[L.id],P=[q,{x:up?1.055:-.055,y:.42},{x:up?1:0,y:.58}];
+    if(L.runP)P.push(L.runP);if(up&&MOM[L.id].dr&&MOM[L.id].dr!=='s'&&L.tg)for(const [p,t] of L.tg)if(!p.t&&p.i&&t[0]>q.x-.05)P.push({x:t[0],y:t[1]});
+    const a=P.map(p=>p.x*MX),e=P.map(p=>p.y*MY),x0=Math.min(...a)-(up?6:0),x1=Math.max(...a)+(up?0:6),y0=Math.min(...e)-4,y1=Math.max(...e)+4;z=Math.min(H/(x1-x0),W/(y1-y0),12.5);x=up?x1-H/z/2:x0+H/z/2;y=(y0+y1)/2;}
+  if(L.play){z=W/54;y=b.y*MY;}
+  const h=H/z/2,w=W/z/2,T=6.5;x=h*2>MX+2*T?MX/2:cl(x,h-T,MX+T-h);y=w*2>MY+5?MY/2:cl(y,w-2.5,MY+2.5-w);
+  const k=first?1:Math.min(1,dt*4.5);C.z+=(z-C.z)*k;C.x+=(x-C.x)*k;C.y+=(y-C.y)*k;return C;}
 
 /* ---------- rysowanie toru ---------- */
 /* Rysunek gracza: surowa linia. Prawdziwy lot liczą arc() i flight(). */
@@ -121,13 +124,15 @@ function flight(g,r,j){const shot=j.k==='s',sd=spread(g,shot);let y=g.b.y+cl(gau
   const f=arc(g,{x,y},.85+R()*.3);f.lift=shot?cl((f.l-9)/22,.08,.75):f.l>26?cl(f.l/38,.6,1.3):.06;return f;}
 const bez=(g,t)=>{const d=t*g.tot;let i=1;while(i<g.cum.length-1&&g.cum[i]<d)i++;const p=g.pts[i-1],q=g.pts[i],k=cl((d-g.cum[i-1])/((g.cum[i]-g.cum[i-1])||1),0,1);return {x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k};};
 const xgAt=p=>{const dx=(1-p.x)*MX,dy=(p.y-.5)*MY,d=Math.hypot(dx,dy);return .6*Math.exp(-Math.max(0,d-6)/13)*(.35+.65*dx/Math.max(d,.1));};
+/* szansa samego strzału: z dystansu i z ostrego kąta mniejsza, ale dobry strzał zawsze ma sens */
+const shotAt=p=>{const dx=(1-p.x)*MX,d=Math.hypot(dx,(p.y-.5)*MY);return .74*Math.exp(-Math.max(0,d-8)/18)*(.4+.6*dx/Math.max(d,.1));};
 function judge(g){const M=L.M,pen=MOM[L.id].pen,sh=g.shot!=null,sk=S.p.sk,B=L.men[1],gk=B[0],F=arc(g);let bl=0,at=null;
-  for(const p of B.slice(1)){let m=99,mt=0;for(let t=.1;t<=(sh?.97:.9);t+=.04){const d=dist(bez(F,t),p);if(d<m){m=d;mt=t;}}const w=m<.9?.6:m<1.9?.32:m<3?.1:0;if(w){bl=1-(1-bl)*(1-w*(!sh&&g.l>30?.5:1));if(!at||w>at.w)at={w,t:mt};}}
+  for(const p of B.slice(1)){let m=99,mt=0;for(let t=.1;t<=(sh?.97:.9);t+=.04){const d=dist(bez(F,t),p);if(d<m){m=d;mt=t;}}const w=sh?(m<.9?.5:m<1.7?.18:0):m<.9?.6:m<1.9?.32:m<3?.1:0;if(w){bl=1-(1-bl)*(1-w*(!sh&&g.l>30?.5:1));if(!at||w>at.w)at={w,t:mt};}}
   const cv=g.cv=F.cv,curve=cl((1-cv*1.7*(1.35-sk.TEC/100))*Math.exp(-Math.max(0,g.ex-F.tot/F.l+.94)*1.6),.03,1),mods=drawMods(M);
   const md=MOM[L.id].dr;if(sh&&md==='p')return {k:'x',p:0,l:'You have to pass here'};if(!sh&&md==='s')return {k:'x',p:0,l:'You have to shoot here'};
-  if(sh){const e=Math.abs(g.b.y-.5)/.06;if(e>1)return {k:'s',p:.01,wide:1,l:'Wide of the goal'};const dk=Math.min(1,Math.abs(g.b.y-(gk.y+(g.cv>.1?(g.b.y>gk.y?-.008:.008):0)))/.055),s=g.cv>.06?(sk.STR+sk.TEC)/2:sk.STR,edge=e>.86?.8:1;
+  if(sh){const e=Math.abs(g.b.y-.5)/.06;if(e>1)return {k:'s',p:.01,wide:1,l:'Wide of the goal'};const dk=Math.min(1,Math.abs(g.b.y-(gk.y+(g.cv>.1?(g.b.y>gk.y?-.008:.008):0)))/.055),s=g.cv>.06?(sk.STR+sk.TEC)/2:sk.STR,edge=e>.9?.85:1;
     if(pen)return {k:'s',p:cl(((.46+.4*dk)*edge+((s+sk.MEN)/2-60)*.0035+mods)*curve,.02,.93),edge:edge<1,l:g.ex>.35?"The ball can't bend like that":edge<1?'Right by the post, risky':dk<.4?'Close to the keeper':'Shot'};
-    return {k:'s',p:cl((xgAt(g.a)*(.5+.75*dk)*edge+(s-(M.sO*.94+3))*.006+mods)*curve*(1-bl),.02,.9),at,bl,edge:edge<1,l:bl>.45?'Defender in the way':g.ex>.35?"The ball can't bend like that":edge<1?'Right by the post, risky':dk<.35?'Straight at the keeper':g.cv>.06?'Curled shot':'Shot'};}
+    return {k:'s',p:cl((shotAt(g.a)*(.45+.8*dk)*edge+(s-(M.sO*.94+3))*.006+mods)*curve*(1-bl),.02,.9),at,bl,edge:edge<1,l:bl>.45?'Defender in the way':g.ex>.35?"The ball can't bend like that":edge<1?'Right by the post, risky':dk<.35?'Straight at the keeper':g.cv>.06?'Curled shot':'Shot'};}
   const R0=L.runP;let best=null;for(const p of L.men[0]){if(isMe(p)||!p.i)continue;const d=dist(p,g.b);if(!best||d<best.d)best={d,p};if(R0&&R0.p===p){const r=dist(R0,g.b);if(r-1<best.d)best={d:Math.max(0,r-1),p,run:1};}}
   if(best.d>10)return {k:'p',p:.04,at,bl,man:best.p,q:0,l:'Nobody is there'};
   const gd=dist(gk,g.b)<6?.45:1,s=(sk.POD*2+sk.TEC*(g.cv>.06?1:0)+sk.MEN*(g.cv>.06?0:1))/3,p=cl((.97-g.l/130-Math.max(0,best.d-1.5)*.055)*curve*(1-bl)*gd+(s-(M.sO*.94+3))*.006*(1-bl)+mods,.03,.96),

@@ -186,7 +186,7 @@ function resolveDraw(M,j,cv,pen){ // j: wynik judge()
   if(ok){M.xg[0]+=j.q;if(R()<j.q){M.g[0]++;M.as++;rate(.75+fl);out.v='ast';out.x=`Assist! Perfect pass, ${j.n} finds the net!`;}else if(j.q<.1){rate(.1+fl);out.v='plus';out.x=`Good pass. ${j.n} keeps the ball.`;}else{rate(.22+fl);out.v='podanie';out.x=`Great ball, but ${j.n} wastes the chance.`;}}
   else{rate(-.16);if(R()<.1){M.g[1]++;M.xg[1]+=.3;rate(-.3);out.v='strata';out.x='Ball lost! They break and score.';}else{out.v='blok';out.x=j.bl>.3?'A defender cuts out the pass.':'Not accurate enough, they take the ball.';}}
   return out;}
-function odds(M,o,id){const pen=MOM[id].pen,sk=o.s.reduce((a,k)=>a+S.p.sk[k],0)/o.s.length;let p=o.b*(!pen&&o.r==='gol'?.68:1)+(pen?(sk-60)*.0035:(sk-(M.sO*.94+3))*(o.r==='gol'?.006:.0085));
+function odds(M,o,id){const pen=MOM[id].pen,sk=o.s.reduce((a,k)=>a+S.p.sk[k],0)/o.s.length;let p=o.b*(!pen&&o.r==='gol'?(typeof L!=='undefined'&&L&&L.M===M&&!M.auto?.95:.68):1)+(pen?(sk-60)*.0035:(sk-(M.sO*.94+3))*(o.r==='gol'?.006:.0085));
   p+=(S.form-55)*.0012+(S.mor-60)*.0008+[-.03,0,.03][M.eff]+Math.min(0,(S.en-60)*.0022)+(S.own.korki?.01:0)+(S.own.menta?.02:0)+(M.ana?.02:0);
   if(!pen&&!M.nat&&lang()<4)p-=(4-lang())*.01;if(o.s.includes(STY[S.sty][1]))p+=.04;return cl(p,.04,pen?.93:.94);}
 const PAY = r => r==='gol'?4:r.startsWith('dalej')?3:r.startsWith('ast')?(+r.slice(4)>.32?3:2):r==='stop'?3:1;
@@ -235,7 +235,7 @@ function finish(M){
 }
 /* szybka symulacja: wybiera opcję o najlepszym oczekiwanym zysku */
 function autoOpt(M,id){const val=r=>r==='gol'?1:r==='stop'?.7:r.startsWith('dalej')?.45:r.startsWith('ast')?.1+ +r.slice(4)*.75:.08;return MOM[id].o.map((o,i)=>[odds(M,o,id)*val(o.r),i]).sort((a,b)=>b[0]-a[0])[0][1];}
-function autoPlay(M){for(let i=0;i<400;i++){const e=step(M);if(!e)continue;if(e.k==='end')break;if(e.k==='mom'){let id=e.id;while(id){id=resolve(M,id,autoOpt(M,id),e.pen).next;}}}return M;}
+function autoPlay(M){M.auto=1;for(let i=0;i<400;i++){const e=step(M);if(!e)continue;if(e.k==='end')break;if(e.k==='mom'){let id=e.id;while(id){id=resolve(M,id,autoOpt(M,id),e.pen).next;}}}return M;}
 
 /* ---------- sezon i transfery ---------- */
 const newSea = () => ({m:0,g:0,a:0,rs:0,lg:0,cs:0,tr:[],ov0:0});
