@@ -167,6 +167,16 @@ const A = {
   dgo(){shootDrawn();},dst(){duelStart();},
   opt(v){choose(+v);},mcont(){cont();},mend(){const q=L.quick;L=null;V='home';dayS=null;render();scr.scrollTop=0;if(q)welcome();else adBreak();},reward(v){reward(v);},quick(){quickStart();}
 };
+// przesunięcie palcem w bok: następna lub poprzednia sekcja z dolnego menu
+let sw=null,swT=0;const swOn=()=>TABS.includes(V)&&$('#ov').hidden&&!$('#adv:not([hidden])');
+scr.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.touches.length===1&&swOn()&&t.clientX>18&&t.clientX<innerWidth-18?{x:t.clientX,y:t.clientY,t:Date.now(),d:0,k:0}:null;},{passive:true});
+scr.addEventListener('touchmove',e=>{if(!sw)return;if(e.touches.length>1)return swBack();const t=e.touches[0],x=t.clientX-sw.x,y=t.clientY-sw.y;if(!sw.k){if(Math.hypot(x,y)<10)return;if(Math.abs(x)<Math.abs(y)*1.4){sw=null;return;}sw.k=1;scr.style.transition='none';}
+  const i=TABS.indexOf(V),end=x>0?i===0:i===TABS.length-1;sw.d=x;scr.style.transform=`translateX(${end?x*.2:x}px)`;},{passive:true});
+function swBack(){sw=null;scr.style.transition='transform .18s ease-out';scr.style.transform='';}
+function swEnd(){if(!sw)return;const {d,k,t}=sw,n=TABS[TABS.indexOf(V)+(d<0?1:-1)];if(!k){sw=null;return;}swT=Date.now();if(!n||!(Math.abs(d)>innerWidth*.28||Math.abs(d)>45&&Date.now()-t<300))return swBack();
+  sw=null;touched=true;scr.style.transition='none';scr.style.transform=`translateX(${d<0?60:-60}px)`;scr.style.opacity='.3';A.go(n);scr.offsetWidth;scr.style.transition='transform .2s ease-out,opacity .2s';scr.style.transform=scr.style.opacity='';}
+scr.addEventListener('touchend',swEnd);scr.addEventListener('touchcancel',()=>sw&&swBack());
+document.addEventListener('click',e=>{if(Date.now()-swT<350&&e.target.closest?.('#scr')){e.stopPropagation();e.preventDefault();}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target.id==='ov'&&!e.target.dataset.lock)close();return;}touched=true;A[b.dataset.a](b.dataset.v,b.dataset);});
 document.addEventListener('keydown',e=>{const o=$('#ov');if(e.key==='Enter'&&e.target.id==='fam'){e.preventDefault();return A.fok();}if(e.key==='Escape'&&!o.hidden&&!o.dataset.lock)close();if(L?.ph==='mom'&&o.hidden){if(!L.res&&!L.busy&&!MOM[L.id].dr&&!MOM[L.id].duel&&'123'.includes(e.key))choose(+e.key-1);}
   if(e.key==='Tab'&&!o.hidden){const f=[...o.querySelectorAll('button:not(:disabled),input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}});
