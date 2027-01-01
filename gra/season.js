@@ -99,7 +99,7 @@ function deals(){if(!S.deals){const old=[0,8,12,5,18,17,11];S.deals=[];for(const
 const sponG=()=>'ATT WING'.includes(grp()),sponBt=()=>sponG()?'per goal':'per match rated 7.5+';
 function mkSpon(b,mul=1){const s=SPON[b],q=s[3]*(.85+R()*.3)*(1+Math.max(0,S.fame-s[2])/120)*mul,perf=R()<.5,rd=x=>x<1000?Math.round(x/10)*10:Math.round(x/100)*100;return {b,w:rd(q*(perf?.7:1)),p:perf?rd(q*(sponG()?.45:.6)):0,k:ri(20,50),s:rd(q*(2+R()*3)),x:6,a:0};}
 function sponNew(){S.spO=S.spO||[];if(S.spO.length>3)return;const ds=S.deals||[],c=SPON.map((s,b)=>b).filter(b=>{const s=SPON[b],d=ds.find(d=>SPON[d.b][1]===s[1]);return S.fame>=s[2]&&!S.spO.some(o=>SPON[o.b][1]===s[1])&&(!d||s[3]>SPON[d.b][3]);});if(!c.length)return;
-  c.sort((a,b)=>SPON[b][3]*(.4+R())-SPON[a][3]*(.4+R()));S.spO.push(mkSpon(c[0]));S.spNew=(S.spNew||0)+1;news('Sponsor offer',`${SPON[c[0]][0]} want to work with you. See Finance, Sponsors.`);}
+  c.sort((a,b)=>SPON[b][3]*(.4+R())-SPON[a][3]*(.4+R()));S.spO.push(mkSpon(c[0]));S.spNew=(S.spNew||0)+1;news('Sponsor offer',`${SPON[c[0]][0]} want to work with you. See the Sponsors tab.`);}
 function sponWeek(){let t=0;S.deals=deals().filter(d=>{t+=d.w;d.e+=d.w;d.k--;const s=SPON[d.b];if(S.fame<s[2]-10){news('Sponsor',`${s[0]} end the deal because your fame has dropped.`);return false;}
     if(d.k<=0){news('Sponsor',`Your deal with ${s[0]} is over.`);if(S.fame>=s[2]&&!S.spO.some(o=>SPON[o.b][1]===s[1])&&S.spO.length<5){S.spO.push(mkSpon(d.b,1.1));S.spNew=(S.spNew||0)+1;news('Sponsor offer',`${s[0]} are happy with you and want to renew.`);}return false;}return true;});
   S.spO=S.spO.filter(o=>--o.x>0);if(R()<.4)sponNew();return t;}
