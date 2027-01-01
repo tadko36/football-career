@@ -1,0 +1,21 @@
+# Sprawdza, czy aplikacja na iPhone'a się buduje. Wysyłka do App Store wymaga konta Apple Developer i certyfikatów.
+name: iPhone
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  budowa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
+      - run: npm ci && node build-www.js && npx cap sync ios
+        working-directory: gra-app
+      - run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: gra-app/ios/App
+      - run: cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/iphone-symulator.zip" App.app
+        working-directory: gra-app/ios/App
+      - uses: actions/upload-artifact@v7
+        with: {name: iphone-symulator, path: iphone-symulator.zip}

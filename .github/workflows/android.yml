@@ -1,0 +1,20 @@
+name: Android
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: 21}
+      - run: npm ci && node build-www.js && npx cap sync android
+        working-directory: gra-app
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: gra-app/android
+      - uses: actions/upload-artifact@v7
+        with: {name: android-test, path: gra-app/android/app/build/outputs/apk/debug/*.apk}

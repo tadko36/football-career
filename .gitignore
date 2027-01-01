@@ -1,0 +1,14 @@
+node_modules/
+www/
+pwa/
+build/
+.gradle/
+local.properties
+.DS_Store
+xcuserdata/
+*.jks
+*.p12
+*.mobileprovision
+*.p8
+gra-app/android/app/src/main/assets/
+gra-app/ios/App/App/public/
