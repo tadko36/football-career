@@ -1,7 +1,8 @@
 # Sprawdza, czy aplikacja na iPhone'a się buduje. Wysyłka do App Store wymaga konta Apple Developer i certyfikatów.
 name: iPhone
 on:
-  push: {branches: [main]}
+  # minuty na macOS liczą się w prywatnym repozytorium wielokrotnie, więc tylko przy zmianach aplikacji i na żądanie
+  push: {branches: [main], paths: ['gra-app/**', '.github/workflows/iphone.yml']}
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
